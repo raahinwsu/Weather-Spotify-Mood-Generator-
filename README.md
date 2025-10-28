@@ -2,7 +2,7 @@
 A web app that combines live weather data and Spotify playlists to match the vibe of your day or night. It uses WeatherAPI for real-time conditions, the user's geolocations, and adaptive day/night visuals. 
 
 **Features:**
--Detects location and current weather using WeatherAPI
+-Detects location and current weather using WeatherAPI\n
 -Displays temperature in Farenight and a short story about the day
 -Embeds matching Spotify playlists for sunny, rainy cloudy, snowy, or stormy weather
 -Automatically switches to a nighttime theme after sunset
