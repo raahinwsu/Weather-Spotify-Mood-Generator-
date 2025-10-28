@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather & Spotify Mood App</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 50px;
+    transition: background-color 0.5s ease, color 0.5s ease;
+  }
+  button {
+    padding: 10px 20px;
+    font-size: 16px;
+    margin: 10px;
+  }
+  #story {
+    margin-top: 30px;
+    font-weight: bold;
+    font-size: 18px;
+  }
+  #spotify-embed {
+    margin-top: 30px;
+  }
+  iframe {
+    border: none;
+    width: 300px;
+    height: 380px;
+  }
+  @media (min-width: 600px) {
+    iframe {
+      width: 400px;
+      height: 480px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>Weather Mood Playlist</h1>
+<button onclick="getWeatherAndPlaylist()">Generate My Weather Mood</button>
+<div id="story">Click the button to get your weather story and playlist!</div>
+
+<div id="spotify-embed"></div>
+
+<script>
+async function getWeatherAndPlaylist() {
+    const storyDiv = document.getElementById("story");
+    const body = document.body;
+    const embedDiv = document.getElementById("spotify-embed");
+
+    if (!navigator.geolocation) {
+        storyDiv.innerText = "Geolocation is not supported by your browser.";
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(async (position) => {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+
+        const apiKey = "5c5130de1df841b1adc34102251210"; 
+        const apiUrl = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${lat},${lon}&aqi=no`;
+
+        try {
+            const response = await fetch(apiUrl);
+            const data = await response.json();
+            const weather = data.current.condition.text.toLowerCase();
+            const tempF = data.current.temp_f; // Fahrenheit temperature
+            const isDay = data.current.is_day; // 1 = day, 0 = night
+            let story = "";
+            let spotifyUrl = "";
+
+            // Daytime playlists (energetic/upbeat)
+            const dayPlaylists = {
+                sunny: "https://open.spotify.com/embed/playlist/37i9dQZF1DXdPec7aLTmlC",
+                rain: "https://open.spotify.com/embed/playlist/37i9dQZF1DXbvABJXBIyiY",
+                snow: "https://open.spotify.com/embed/playlist/37i9dQZF1DX2pSTOxoPbx9",
+                cloudy: "https://open.spotify.com/embed/playlist/37i9dQZF1DWYBO1MoTDhZI",
+                storm: "https://open.spotify.com/embed/playlist/37i9dQZF1DX0XUsuxWHRQd",
+                default: "https://open.spotify.com/embed/playlist/37i9dQZF1DX0BcQWzuB7ZO"
+            };
+
+            // Nighttime playlists (calm/chill)
+            const nightPlaylists = {
+                sunny: "https://open.spotify.com/embed/playlist/37i9dQZF1DX4sWSpwq3LiO",
+                rain: "https://open.spotify.com/embed/playlist/37i9dQZF1DWVrtsSlLKzro",
+                snow: "https://open.spotify.com/embed/playlist/37i9dQZF1DX4E3UdUs7fUx",
+                cloudy: "https://open.spotify.com/embed/playlist/37i9dQZF1DWYJ2lUIko1hC",
+                storm: "https://open.spotify.com/embed/playlist/37i9dQZF1DX3Ogo9pFvBkY",
+                default: "https://open.spotify.com/embed/playlist/37i9dQZF1DX4sWSpwq3LiO"
+            };
+
+            // Map weather → story + background + Spotify
+            if(weather.includes("sun") || weather.includes("clear")) {
+                story = isDay ? 
+                  `It’s a bright sunny day! Temperature is ${tempF}°F. Perfect for a walk in the park.` :
+                  `The night sky is clear, stars sparkling above. Temperature is ${tempF}°F.`;
+                body.style.backgroundColor = isDay ? "#FFD700" : "#2c3e50";
+                body.style.color = isDay ? "#000" : "#fff";
+                spotifyUrl = isDay ? dayPlaylists.sunny : nightPlaylists.sunny;
+            } else if(weather.includes("rain") || weather.includes("drizzle")) {
+                story = isDay ? 
+                  `Raindrops keep falling. Temperature is ${tempF}°F. Time to stay cozy indoors with a book.` :
+                  `Rain taps on the window under the night sky. Temperature is ${tempF}°F. Calm and cozy.`;
+                body.style.backgroundColor = isDay ? "#87CEFA" : "#34495e";
+                body.style.color = "#fff";
+                spotifyUrl = isDay ? dayPlaylists.rain : nightPlaylists.rain;
+            } else if(weather.includes("snow")) {
+                story = isDay ? 
+                  `Snow blankets the world. Temperature is ${tempF}°F. A magical winter adventure awaits!` :
+                  `Snow glows under the moonlight. Temperature is ${tempF}°F. Winter magic surrounds you.`;
+                body.style.backgroundColor = isDay ? "#E0FFFF" : "#2980b9";
+                body.style.color = "#fff";
+                spotifyUrl = isDay ? dayPlaylists.snow : nightPlaylists.snow;
+            } else if(weather.includes("cloud")) {
+                story = isDay ? 
+                  `Clouds fill the sky, giving everything a soft, gray glow. Temperature is ${tempF}°F.` :
+                  `Night clouds drift silently across the moon. Temperature is ${tempF}°F.`;
+                body.style.backgroundColor = isDay ? "#D3D3D3" : "#7f8c8d";
+                body.style.color = "#fff";
+                spotifyUrl = isDay ? dayPlaylists.cloudy : nightPlaylists.cloudy;
+            } else if(weather.includes("storm") || weather.includes("thunder")) {
+                story = isDay ? 
+                  `Thunder rumbles and the storm rages on. Temperature is ${tempF}°F. Stay safe inside!` :
+                  `Night storms rage outside. Temperature is ${tempF}°F. A dramatic symphony of lightning.`;
+                body.style.backgroundColor = isDay ? "#A9A9A9" : "#1c1c1c";
+                body.style.color = "#fff";
+                spotifyUrl = isDay ? dayPlaylists.storm : nightPlaylists.storm;
+            } else {
+                story = `Today the weather is ${data.current.condition.text} with a temperature of ${tempF}°F. Make the most of it!`;
+                body.style.backgroundColor = isDay ? "#ADD8E6" : "#34495e";
+                body.style.color = isDay ? "#000" : "#fff";
+                spotifyUrl = isDay ? dayPlaylists.default : nightPlaylists.default;
+            }
+
+            storyDiv.innerText = story;
+
+            // Embed Spotify playlist
+            if(spotifyUrl) {
+                embedDiv.innerHTML = `<iframe src="${spotifyUrl}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+            }
+
+        } catch (err) {
+            storyDiv.innerText = "Error fetching weather data. Please try again.";
+            console.error(err);
+        }
+
+    }, (error) => {
+        storyDiv.innerText = "Unable to retrieve your location.";
+        console.error(error);
+    });
+}
+</script>
+
+</body>
+</html>
